@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash Generator - Dead Simple Software</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --text-main: #e0e0e0;
+            --accent-cyan: #00f3ff;
+            --grid-line: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.6;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--grid-line);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: transparent;
+            border: 1px solid #555;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .tab.active {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        .tab:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            background: #000;
+            border: 1px solid var(--grid-line);
+            color: var(--text-main);
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .file-upload {
+            border: 2px dashed var(--grid-line);
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .file-upload.dragover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            color: var(--accent-cyan);
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .results {
+            margin-top: 2rem;
+        }
+
+        .result-item {
+            background: #000;
+            border: 1px solid var(--grid-line);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-label {
+            color: var(--accent-cyan);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .result-hash {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            color: #aaa;
+            background: #0d0d0d;
+            padding: 0.8rem;
+            border: 1px solid var(--grid-line);
+            margin-top: 0.5rem;
+        }
+
+        .copy-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-color);
+        }
+
+        .back-link {
+            color: var(--accent-cyan);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: auto;
+            padding-top: 3rem;
+            color: #555;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../workstation.html" class="back-link">← Back to Workstation</a>
+
+        <header>
+            <h1>🔐 HASH_GENERATOR()</h1>
+            <p class="subtitle">Generate MD5, SHA-1, SHA-256, SHA-512 hashes | Files never leave your browser</p>
+        </header>
+
+        <div class="input-section">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('text')">TEXT INPUT</button>
+                <button class="tab" onclick="switchTab('file')">FILE INPUT</button>
+            </div>
+
+            <div id="text-input" class="tab-content">
+                <textarea id="textInput" placeholder="Enter text to hash..."></textarea>
+            </div>
+
+            <div id="file-input" class="tab-content hidden">
+                <div class="file-upload" id="fileUpload">
+                    <p>📁 Drop file here or click to select</p>
+                    <p style="color: #555; font-size: 0.8rem; margin-top: 0.5rem;">Any file type supported</p>
+                    <input type="file" id="fileInput">
+                    <div id="fileName" class="file-name"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="results" class="results hidden">
+            <div class="result-item">
+                <div class="result-label">MD5</div>
+                <div class="result-hash" id="md5Hash">-</div>
+                <button class="copy-btn" onclick="copyHash('md5Hash')">COPY</button>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">SHA-1</div>
+                <div class="result-hash" id="sha1Hash">-</div>
+                <button class="copy-btn" onclick="copyHash('sha1Hash')">COPY</button>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">SHA-256</div>
+                <div class="result-hash" id="sha256Hash">-</div>
+                <button class="copy-btn" onclick="copyHash('sha256Hash')">COPY</button>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">SHA-512</div>
+                <div class="result-hash" id="sha512Hash">-</div>
+                <button class="copy-btn" onclick="copyHash('sha512Hash')">COPY</button>
+            </div>
+        </div>
+
+        <footer>
+            All processing happens in your browser • No uploads • No tracking<br>
+            Part of Dead Simple Software
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        let currentTab = 'text';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show/hide content
+            document.getElementById('text-input').classList.toggle('hidden', tab !== 'text');
+            document.getElementById('file-input').classList.toggle('hidden', tab !== 'file');
+            
+            // Clear results
+            document.getElementById('results').classList.add('hidden');
+        }
+
+        // Text input handling
+        document.getElementById('textInput').addEventListener('input', async function() {
+            const text = this.value;
+            if (text) {
+                await generateHashesFromText(text);
+            } else {
+                document.getElementById('results').classList.add('hidden');
+            }
+        });
+
+        // File upload handling
+        const fileUpload = document.getElementById('fileUpload');
+        const fileInput = document.getElementById('fileInput');
+
+        fileUpload.addEventListener('click', () => fileInput.click());
+
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        });
+
+        async function handleFile(file) {
+            document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const arrayBuffer = e.target.result;
+                await generateHashesFromBuffer(arrayBuffer);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function generateHashesFromText(text) {
+            document.getElementById('md5Hash').textContent = CryptoJS.MD5(text).toString();
+            document.getElementById('sha1Hash').textContent = CryptoJS.SHA1(text).toString();
+            document.getElementById('sha256Hash').textContent = CryptoJS.SHA256(text).toString();
+            document.getElementById('sha512Hash').textContent = CryptoJS.SHA512(text).toString();
+            
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        async function generateHashesFromBuffer(arrayBuffer) {
+            const wordArray = CryptoJS.lib.WordArray.create(arrayBuffer);
+            
+            document.getElementById('md5Hash').textContent = CryptoJS.MD5(wordArray).toString();
+            document.getElementById('sha1Hash').textContent = CryptoJS.SHA1(wordArray).toString();
+            document.getElementById('sha256Hash').textContent = CryptoJS.SHA256(wordArray).toString();
+            document.getElementById('sha512Hash').textContent = CryptoJS.SHA512(wordArray).toString();
+            
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        function copyHash(elementId) {
+            const hash = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(hash).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'COPIED!';
+                btn.style.background = 'var(--accent-cyan)';
+                btn.style.color = 'var(--bg-color)';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'var(--accent-cyan)';
+                }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

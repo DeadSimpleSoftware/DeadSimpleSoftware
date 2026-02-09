@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects - Dead Simple Software</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-main: #e0e0e0;
+            --accent-cyan: #00f3ff;
+            --accent-dim: rgba(0, 243, 255, 0.1);
+            --grid-line: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.6;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 5%;
+            border-bottom: 1px solid var(--grid-line);
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(5px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            fill: none;
+            stroke: var(--text-main);
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+
+        .brand:hover .logo-icon {
+            stroke: var(--accent-cyan);
+            filter: drop-shadow(0 0 8px var(--accent-cyan));
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        .brand-domain {
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            opacity: 0.8;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after,
+        nav a.active::after {
+            width: 100%;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 5%;
+        }
+
+        .page-title {
+            padding: 2rem 0 3rem;
+            border-left: 1px solid var(--grid-line);
+            padding-left: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .page-title h1 {
+            font-size: 3rem;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            color: var(--accent-cyan);
+        }
+
+        .page-title p {
+            font-size: 1.1rem;
+            color: #888;
+            max-width: 600px;
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+
+        .project-card {
+            border: 1px solid var(--grid-line);
+            background: rgba(255, 255, 255, 0.02);
+            transition: border-color 0.3s ease;
+        }
+
+        .project-card:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            border-bottom: 1px solid var(--grid-line);
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .project-title h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .version-badge {
+            background: var(--accent-cyan);
+            color: var(--bg-color);
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .project-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .project-screenshots {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--grid-line);
+        }
+
+        .project-screenshots h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--accent-cyan);
+        }
+
+        .project-screenshots h3::before {
+            content: '> ';
+        }
+
+        .screenshot-gallery {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+        }
+
+        .screenshot-item {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--grid-line);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #000;
+        }
+
+        .screenshot-item:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        .screenshot-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .screenshot-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .screenshot-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 2rem 1rem 0.5rem;
+            color: var(--accent-cyan);
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .screenshot-item:hover .screenshot-label {
+            opacity: 1;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 90vh;
+            border: 1px solid var(--accent-cyan);
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -3rem;
+            right: 0;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            font-size: 1.5rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-color);
+        }
+
+        .project-details h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-cyan);
+        }
+
+        .project-details h3::before {
+            content: '> ';
+        }
+
+        .project-details p {
+            color: #aaa;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .project-details ul {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .project-details ul li {
+            padding: 0.4rem 0;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .project-details ul li::before {
+            content: '✓ ';
+            color: var(--accent-cyan);
+            margin-right: 0.5rem;
+        }
+
+        .requirements {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--grid-line);
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .requirements ul {
+            margin-top: 0.5rem;
+        }
+
+        .requirements ul li::before {
+            content: '• ';
+        }
+
+        .download-section {
+            padding: 2rem;
+            background: rgba(0, 243, 255, 0.02);
+        }
+
+        .download-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--accent-cyan);
+        }
+
+        .download-section h3::before {
+            content: '> ';
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-dim);
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px var(--accent-cyan);
+        }
+
+        .btn.secondary {
+            border-color: #555;
+            color: #888;
+            box-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: transparent;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            border-top: 1px solid var(--grid-line);
+            color: #555;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 968px) {
+            .project-content {
+                grid-template-columns: 1fr;
+            }
+
+            .screenshot-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .page-title {
+                border-left: none;
+                padding-left: 0;
+            }
+
+            .page-title h1 {
+                font-size: 2rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .project-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="brand">
+            <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20,40 C20,15 80,15 80,40 V65 H20 V40 Z" />
+                <rect x="35" y="65" width="30" height="20" />
+                <rect x="30" y="40" width="12" height="12" rx="2" />
+                <rect x="58" y="40" width="12" height="12" rx="2" />
+                <path d="M50,15 V30 M50,30 L36,40 M50,30 L64,40" stroke-linecap="round" />
+                <circle cx="50" cy="30" r="3" fill="var(--bg-color)" stroke-width="2" />
+                <line x1="42" y1="65" x2="42" y2="85" />
+                <line x1="50" y1="65" x2="50" y2="85" />
+                <line x1="58" y1="65" x2="58" y2="85" />
+            </svg>
+            
+            <div class="brand-text">
+                <span class="brand-name">Dead Simple</span>
+                <span class="brand-domain">.software</span>
+            </div>
+        </a>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="projects.html" class="active">Projects</a></li>
+                <li><a href="index.html#philosophy">Philosophy</a></li>
+                <li><a href="https://github.com/yourusername" target="_blank">GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-title">
+            <h1>Our <span class="highlight">Projects</span></h1>
+            <p>Each application is designed to be lightweight, fast, and respectful of your system and privacy.</p>
+        </div>
+
+        <div class="project-list">
+            <!-- Music Player Project -->
+            <div class="project-card">
+                <div class="project-header">
+                    <div class="project-title">
+                        <h2>🎵 Dead Simple Music Player</h2>
+                    </div>
+                    <span class="version-badge">v1.0</span>
+                </div>
+
+                <div class="project-screenshots">
+                    <h3>Screenshots</h3>
+                    <div class="screenshot-gallery">
+                        <div class="screenshot-item" onclick="openLightbox('screenshots/player-full.png')">
+                            <img src="screenshots/player-full.png" alt="Dead Simple Music Player - Main Interface">
+                            <div class="screenshot-label">Click to enlarge • Main Interface</div>
+                        </div>
+                        <div class="screenshot-item" onclick="openLightbox('screenshots/player-navigation.png')">
+                            <img src="screenshots/player-navigation.png" alt="Dead Simple Music Player - Folder Navigation">
+                            <div class="screenshot-label">Click to enlarge • Folder Navigation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-content">
+                    <div class="project-details">
+                        <h3>Description</h3>
+                        <p>A lightweight music player with direct folder navigation, high-resolution audio support (FLAC, DSD, ALAC), and a retro-modern interface inspired by classic players like Winamp.</p>
+
+                        <h3>Features</h3>
+                        <ul>
+                            <li>Instant-on performance with minimal memory footprint</li>
+                            <li>Direct file/folder navigation (no rigid library structure)</li>
+                            <li>Native support for FLAC, MP3, WAV, M4A, OGG, and more</li>
+                            <li>Offline-first: no accounts, telemetry, or internet dependencies</li>
+                            <li>Retro-modern UI with tactile controls</li>
+                            <li>Keyboard shortcuts (Spacebar, Arrow keys)</li>
+                        </ul>
+                    </div>
+
+                    <div class="project-details">
+                        <div class="requirements">
+                            <h3>System Requirements</h3>
+                            <ul>
+                                <li><strong>Windows:</strong> Windows 10 or later</li>
+                                <li><strong>Linux:</strong> Coming soon</li>
+                                <li><strong>Disk Space:</strong> ~100 MB</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="download-section">
+                    <h3>Downloads</h3>
+                    <div class="download-buttons">
+                        <a href="downloads/DeadSimplePlayer.exe" class="btn" download>
+                            ⬇ DOWNLOAD_FOR_WINDOWS()
+                        </a>
+                        <a href="https://github.com/yourusername/DeadSimplePlayer" class="btn secondary" target="_blank">
+                            📄 VIEW_SOURCE_CODE()
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen Capture Project -->
+            <div class="project-card">
+                <div class="project-header">
+                    <div class="project-title">
+                        <h2>📸 Dead Simple Screen Capture</h2>
+                    </div>
+                    <span class="version-badge">v1.0</span>
+                </div>
+
+                <div class="project-screenshots">
+                    <h3>Screenshots</h3>
+                    <div class="screenshot-gallery">
+                        <div class="screenshot-item" onclick="openLightbox('screenshots/capture-quick-actions.png')">
+                            <img src="screenshots/capture-quick-actions.png" alt="Dead Simple Screen Capture - Quick Actions">
+                            <div class="screenshot-label">Click to enlarge • Quick Actions Window</div>
+                        </div>
+                        <div class="screenshot-item" onclick="openLightbox('screenshots/capture-website.png')">
+                            <img src="screenshots/capture-website.png" alt="Dead Simple Screen Capture - In Action">
+                            <div class="screenshot-label">Click to enlarge • Capture in Action</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-content">
+                    <div class="project-details">
+                        <h3>Description</h3>
+                        <p>A lightning-fast screenshot tool with system tray integration, instant Quick Actions window, and multi-monitor support. No bloat, no accounts, just press Print Screen and capture.</p>
+
+                        <h3>How to Use</h3>
+                        <ul>
+                            <li>Press <strong>Print Screen</strong> to activate capture mode</li>
+                            <li><strong>Left-click & drag</strong> to select an area</li>
+                            <li><strong>Right-click</strong> for instant full screen capture</li>
+                            <li><strong>ESC</strong> to cancel capture</li>
+                            <li>Multi-monitor: mouse position determines which screen to capture</li>
+                            <li>Auto-saves to Pictures\DeadSimpleCapture folder</li>
+                        </ul>
+
+                        <h3>Quick Actions</h3>
+                        <ul>
+                            <li>Copy to clipboard - paste anywhere instantly</li>
+                            <li>Edit in Paint - quick edits</li>
+                            <li>OCR - extract text from screenshots</li>
+                            <li>Rename - change filename on the fly</li>
+                            <li>Open folder - view saved location</li>
+                            <li>Delete - remove unwanted captures</li>
+                        </ul>
+                    </div>
+
+                    <div class="project-details">
+                        <h3>Features</h3>
+                        <ul>
+                            <li>System tray integration with robot icon</li>
+                            <li>Instant Quick Actions window after capture</li>
+                            <li>Multi-monitor support</li>
+                            <li>High-DPI and scaling support</li>
+                            <li>No internet connection required</li>
+                            <li>Zero telemetry or tracking</li>
+                        </ul>
+
+                        <div class="requirements">
+                            <h3>System Requirements</h3>
+                            <ul>
+                                <li><strong>Windows:</strong> Windows 10 or later</li>
+                                <li><strong>Linux:</strong> Coming soon</li>
+                                <li><strong>Disk Space:</strong> ~100 MB</li>
+                                <li><strong>Memory:</strong> ~50 MB RAM</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="download-section">
+                    <h3>Downloads</h3>
+                    <div class="download-buttons">
+                        <a href="downloads/DeadSimpleCapture.exe" class="btn" download>
+                            ⬇ DOWNLOAD_FOR_WINDOWS()
+                        </a>
+                        <a href="https://github.com/yourusername/DeadSimpleCapture" class="btn secondary" target="_blank">
+                            📄 VIEW_SOURCE_CODE()
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coming Soon -->
+            <div class="project-card" style="opacity: 0.5; text-align: center; padding: 4rem 2rem;">
+                <h2>More Projects Incoming</h2>
+                <p style="color: #666;">We're working on more lightweight, open-source applications. Stay tuned.</p>
+            </div>
+        </div>
+    </main>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()">✕ CLOSE</button>
+            <img id="lightbox-img" src="" alt="Screenshot">
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Dead Simple Software | Built with simplicity in mind</p>
+    </footer>
+
+    <script>
+        function openLightbox(imageSrc) {
+            document.getElementById('lightbox').classList.add('active');
+            document.getElementById('lightbox-img').src = imageSrc;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+
+</body>
+</html>
